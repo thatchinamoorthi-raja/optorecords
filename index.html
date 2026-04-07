@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptoRecord – Optometry History Entry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">👁</div>
+        <span>OptoRecord</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="darkModeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+        <button class="btn-icon" title="View saved records"
+          onclick="document.getElementById('recordsCard').scrollIntoView({behavior:'smooth'})">📋</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>History Completion</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <!-- PATIENT INFO -->
+    <div class="patient-card">
+      <h2>👤 Patient Information</h2>
+      <div class="patient-fields">
+        <div class="patient-field">
+          <label for="patientName">Patient Name</label>
+          <input type="text" id="patientName" placeholder="Enter full name" autocomplete="off"
+            oninput="updateSummary()" />
+        </div>
+        <div class="patient-field">
+          <label for="patientAge">Age</label>
+          <input type="number" id="patientAge" placeholder="e.g. 32" min="1" max="120" oninput="updateSummary()" />
+        </div>
+        <div class="patient-field">
+          <label for="patientGender">Gender</label>
+          <input type="text" id="patientGender" placeholder="Male / Female / Other" autocomplete="off"
+            oninput="updateSummary()" />
+        </div>
+        <div class="patient-field">
+          <label for="patientOccupation">Occupation</label>
+          <input type="text" id="patientOccupation" placeholder="e.g. Student, IT..." list="commonOccupations"
+            autocomplete="off" oninput="updateSummary()" />
+          <datalist id="commonOccupations">
+            <option value="Student"></option>
+            <option value="IT Professional"></option>
+            <option value="Teacher"></option>
+            <option value="Homemaker"></option>
+            <option value="Retired"></option>
+            <option value="Business"></option>
+            <option value="Healthcare Worker"></option>
+          </datalist>
+        </div>
+        <div class="patient-field">
+          <label for="patientDate">Date</label>
+          <input type="date" id="patientDate" oninput="updateSummary()" />
+        </div>
+        <div class="patient-field">
+          <label for="optomName">Optometrist Name</label>
+          <input type="text" id="optomName" placeholder="Dr. XYZ" oninput="updateSummary()" />
+        </div>
+        <div class="patient-field">
+          <label for="ophthName">Ophthalmologist Name</label>
+          <input type="text" id="ophthName" placeholder="Dr. ABC" oninput="updateSummary()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- TWO-COL -->
+    <div class="two-col-layout">
+      <div class="form-col">
+
+        <!-- 1. CHIEF COMPLAINT -->
+        <div class="section-card active">
+          <div class="section-header">
+            <div class="section-icon">🩺</div>
+            <span class="section-title">Chief Complaint Details</span>
+          </div>
+          <div class="section-content">
+
+            <div class="ocular-sub-title" style="margin-bottom:10px; opacity:0.8; font-weight:600;">Primary Complaint
+            </div>
+            <div class="btn-group" id="complaintGroup" style="margin-bottom:10px">
+              <button class="opt-btn" data-group="complaint" data-value="Blurred Vision">Blurred Vision</button>
+              <button class="opt-btn" data-group="complaint" data-value="Eye Pain">Eye Pain</button>
+              <button class="opt-btn" data-group="complaint" data-value="Redness">Redness</button>
+              <button class="opt-btn" data-group="complaint" data-value="Watering">Watering</button>
+              <button class="opt-btn" data-group="complaint" data-value="Headache">Headache</button>
+              <button class="opt-btn" data-group="complaint" data-value="Double Vision">Double Vision</button>
+              <button class="opt-btn" data-group="complaint" data-value="Eye Strain">Eye Strain</button>
+              <button class="opt-btn" data-group="complaint" data-value="Second Opinion">Second Opinion</button>
+              <button class="opt-btn" data-group="complaint" data-value="custom">+ Custom</button>
+            </div>
+            <input class="custom-input" id="complaintCustom" type="text" placeholder="Type custom complaint…"
+              oninput="updateSummary()" />
+
+            <div class="ocular-sub-title" style="margin-top:24px; margin-bottom:10px; opacity:0.8; font-weight:600;">
+              Duration</div>
+            <div>
+              <select class="styled-select" id="durationSelect" onchange="onDurationChange()">
+                <option value="">— Select Duration —</option>
+                <option value="1 day">1 Day</option>
+                <option value="3 days">3 Days</option>
+                <option value="1 week">1 Week</option>
+                <option value="1 month">1 Month</option>
+                <option value="6 months">6 Months</option>
+                <option value="1 year">1 Year</option>
+                <option value="custom">Custom…</option>
+              </select>
+              <input class="custom-input" id="durationCustom" type="text" placeholder="e.g. 2 weeks, 3 months…" />
+            </div>
+
+            <div id="visionCard" style="display:none">
+              <div class="ocular-sub-title" style="margin-top:24px; margin-bottom:10px; opacity:0.8; font-weight:600;">
+                Vision Type</div>
+              <div class="btn-group" id="visionGroup" style="margin-bottom:10px">
+                <button class="opt-btn" data-group="vision" data-value="distance">Distance</button>
+                <button class="opt-btn" data-group="vision" data-value="near">Near</button>
+                <button class="opt-btn" data-group="vision" data-value="both distance and near">Both</button>
+                <button class="opt-btn" data-group="vision" data-value="custom">+ Custom</button>
+              </div>
+              <input class="custom-input" id="visionCustom" type="text" placeholder="Type custom vision type…"
+                oninput="updateSummary()" />
+            </div>
+
+            <div class="ocular-sub-title" style="margin-top:24px; margin-bottom:10px; opacity:0.8; font-weight:600;">Eye
+              Affected</div>
+            <div class="btn-group" id="eyeGroup" style="margin-bottom:10px">
+              <button class="opt-btn" data-group="eye" data-value="the right eye (OD)">Right Eye (RE)</button>
+              <button class="opt-btn" data-group="eye" data-value="the left eye (OS)">Left Eye (LE)</button>
+              <button class="opt-btn" data-group="eye" data-value="both eyes (OU)">Both Eyes (BE)</button>
+              <button class="opt-btn" data-group="eye" data-value="custom">+ Custom</button>
+            </div>
+            <input class="custom-input" id="eyeCustom" type="text" placeholder="Specify eye affected…"
+              oninput="updateSummary()" />
+
+            <div class="ocular-sub-title" style="margin-top:24px; margin-bottom:10px; opacity:0.8; font-weight:600;">
+              Onset</div>
+            <div class="btn-group" id="onsetGroup" style="margin-bottom:10px">
+              <button class="opt-btn" data-group="onset" data-value="sudden">Sudden</button>
+              <button class="opt-btn" data-group="onset" data-value="gradual">Gradual</button>
+              <button class="opt-btn" data-group="onset" data-value="custom">+ Custom</button>
+            </div>
+            <input class="custom-input" id="onsetCustom" type="text" placeholder="Type custom onset…"
+              oninput="updateSummary()" />
+
+          </div>
+        </div>
+
+        <!-- 6. ASSOCIATED SYMPTOMS -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon">📋</div>
+            <span class="section-title">Associated Symptoms</span>
+            <span class="section-badge badge-multi">Multi-Select</span>
+          </div>
+          <div class="section-content">
+            <div class="checkbox-grid" id="symptomsGroup">
+              <label class="check-item" data-key="symptoms" data-value="eye pain"><input type="checkbox" />
+                <div class="check-box">✓</div><span class="check-label">Eye Pain</span>
+              </label>
+              <label class="check-item" data-key="symptoms" data-value="redness"><input type="checkbox" />
+                <div class="check-box">✓</div><span class="check-label">Redness</span>
+              </label>
+              <label class="check-item" data-key="symptoms" data-value="watering (epiphora)"><input type="checkbox" />
+                <div class="check-box">✓</div><span class="check-label">Watering</span>
+              </label>
+              <label class="check-item" data-key="symptoms" data-value="dryness"><input type="checkbox" />
+                <div class="check-box">✓</div><span class="check-label">Dryness</span>
+              </label>
+              <label class="check-item" data-key="symptoms" data-value="itching"><input type="checkbox" />
+                <div class="check-box">✓</div><span class="check-label">Itching</span>
+              </label>
+              <label class="check-item" data-key="symptoms" data-value="burning sensation"><input type="checkbox" />
+                <div class="check-box">✓</div><span class="check-label">Burning</span>
+              </label>
+              <label class="check-item" data-key="symptoms" data-value="foreign body sensation"><input
+                  type="checkbox" />
+                <div class="check-box">✓</div><span class="check-label">Foreign Body</span>
+              </label>
+            </div>
+            <input class="custom-input show" id="symptomsCustom" type="text"
+              placeholder="+ Add other symptoms (comma separated)…" oninput="updateSummary()"
+              style="margin-top:12px;" />
+          </div>
+        </div>
+
+        <!-- 7. OCULAR HISTORY -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon">🏥</div>
+            <span class="section-title">Ocular History</span>
+            <span class="section-badge badge-multi">Multi-Select</span>
+          </div>
+          <div class="section-content">
+            <div class="ocular-sub">
+              <div class="ocular-sub-title"><span class="sub-letter">A</span> Vision Correction</div>
+              <div class="checkbox-grid" id="ocularVisionGroup">
+                <label class="check-item" data-key="ocularVision" data-value="none"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">None</span>
+                </label>
+                <label class="check-item" data-key="ocularVision" data-value="spectacle use"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">Spectacle Use</span>
+                </label>
+                <label class="check-item" id="clCheckItem" data-key="ocularVision" data-value="contact lens use"><input
+                    type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">Contact Lens</span>
+                </label>
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:10px;">
+                <select class="lens-type-select" id="spectacleTypeSelect" style="display:none; margin-top:0;"
+                  onchange="updateSummary()">
+                  <option value="">— Spectacle Type —</option>
+                  <option value="Single Vision">Single Vision</option>
+                  <option value="Bifocal">Bifocal</option>
+                  <option value="Progressive">Progressive</option>
+                  <option value="Reading Glasses">Reading Glasses</option>
+                </select>
+                <select class="lens-type-select" id="lensTypeSelect" style="display:none; margin-top:0;"
+                  onchange="updateSummary()">
+                  <option value="">— Contact Lens Type —</option>
+                  <option value="Soft Lens">Soft Lens</option>
+                  <option value="RGP Lens">RGP (Rigid Gas Permeable)</option>
+                  <option value="Scleral Lens">Scleral Lens</option>
+                </select>
+              </div>
+
+              <input class="custom-input show" id="ocularVisionCustom" type="text"
+                placeholder="+ Other vision correction…" oninput="updateSummary()" style="margin-top:12px;" />
+            </div>
+
+            <div class="ocular-sub">
+              <div class="ocular-sub-title"><span class="sub-letter">B</span> Prior Consultations</div>
+              <div class="med-row">
+                <span class="med-label">Previous visit</span>
+                <div class="med-radio-group">
+                  <label class="med-radio-label"><input type="radio" name="prev-visit" value="Yes"
+                      onchange="updatePrior('previousVisit', this.value)" /> Yes</label>
+                  <label class="med-radio-label"><input type="radio" name="prev-visit" value="No"
+                      onchange="updatePrior('previousVisit', this.value)" /> No</label>
+                </div>
+              </div>
+              <div id="priorDetails" style="display:none;">
+                <div class="med-row">
+                  <span class="med-label">Place</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="prior-place" value="Clinic"
+                        onchange="updatePrior('place', this.value)" /> Clinic</label>
+                    <label class="med-radio-label"><input type="radio" name="prior-place" value="Hospital"
+                        onchange="updatePrior('place', this.value)" /> Hospital</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Doctor</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="prior-doc" value="Optometrist"
+                        onchange="updatePrior('doctor', this.value)" /> Optometrist</label>
+                    <label class="med-radio-label"><input type="radio" name="prior-doc" value="Ophthalmologist"
+                        onchange="updatePrior('doctor', this.value)" /> Ophthalmologist</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given</span>
+                  <input type="text" class="med-input" placeholder="e.g. Eye drops, glasses..."
+                    oninput="updatePrior('treatment', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Outcome</span>
+                  <input type="text" class="med-input" placeholder="e.g. Improved, no change..."
+                    oninput="updatePrior('outcome', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <div class="ocular-sub">
+              <div class="ocular-sub-title"><span class="sub-letter">C</span> Ocular Surgeries</div>
+              <div class="checkbox-grid" id="ocularSurgGroup">
+                <label class="check-item" data-key="ocularSurg" data-value="none"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">None</span>
+                </label>
+                <label class="check-item" data-key="ocularSurg" data-value="cataract surgery (IOL)"><input
+                    type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">Cataract (IOL)</span>
+                </label>
+                <label class="check-item" data-key="ocularSurg" data-value="LASIK"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">LASIK</span>
+                </label>
+                <label class="check-item" data-key="ocularSurg" data-value="PRK"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">PRK</span>
+                </label>
+                <label class="check-item" data-key="ocularSurg" data-value="SMILE"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">SMILE</span>
+                </label>
+                <label class="check-item" data-key="ocularSurg" data-value="retinal surgery"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">Retinal Surgery</span>
+                </label>
+              </div>
+              <input class="custom-input show" id="ocularSurgCustom" type="text" placeholder="+ Other surgery…"
+                oninput="updateSummary()" style="margin-top:12px;" />
+            </div>
+
+            <div class="ocular-sub">
+              <div class="ocular-sub-title"><span class="sub-letter">D</span> Trauma History</div>
+              <div class="checkbox-grid" id="ocularTraumaGroup">
+                <label class="check-item" data-key="ocularTrauma" data-value="none"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">None</span>
+                </label>
+                <label class="check-item" data-key="ocularTrauma" data-value="eye injury"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">Eye Injury</span>
+                </label>
+                <label class="check-item" data-key="ocularTrauma" data-value="foreign body"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">Foreign Body</span>
+                </label>
+                <label class="check-item" data-key="ocularTrauma" data-value="chemical injury"><input type="checkbox" />
+                  <div class="check-box">✓</div><span class="check-label">Chemical Injury</span>
+                </label>
+              </div>
+              <input class="custom-input show" id="ocularTraumaCustom" type="text" placeholder="+ Other trauma…"
+                oninput="updateSummary()" style="margin-top:12px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. MEDICAL HISTORY -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon">💊</div>
+            <span class="section-title">Medical History</span>
+            <span class="section-badge badge-multi">Multi-Select</span>
+          </div>
+          <div class="section-content medical-list">
+
+            <div class="ocular-sub" style="background:var(--bg)">
+              <label class="med-main-check" id="medCheck-none" onclick="toggleMedLabel('none')"
+                style="color:var(--text)">
+                <input type="checkbox" id="noMedCb" onchange="toggleNoMedHistory(this.checked)" />
+                <div class="check-box">✓</div> Not Aware
+              </label>
+            </div>
+
+            <!-- Diabetes -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="medCheck-diabetes" onclick="toggleMedLabel('diabetes')">
+                <input type="checkbox" id="medCb-diabetes" onchange="toggleMed('diabetes', this.checked)" />
+                <div class="check-box">✓</div> Diabetes Mellitus
+              </label>
+              <div class="med-details" id="medDetails-diabetes">
+                <div class="med-row">
+                  <span class="med-label">Duration</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="diab-dur" value="&lt; 1 year"
+                        onchange="updateMedData('diabetes','duration',this.value)" /> &lt; 1 yr</label>
+                    <label class="med-radio-label"><input type="radio" name="diab-dur" value="1–5 years"
+                        onchange="updateMedData('diabetes','duration',this.value)" /> 1–5 yrs</label>
+                    <label class="med-radio-label"><input type="radio" name="diab-dur" value="&gt; 5 years"
+                        onchange="updateMedData('diabetes','duration',this.value)" /> &gt; 5 yrs</label>
+                  </div>
+                  <input type="text" class="med-input" style="margin-top:6px" placeholder="Or custom duration…"
+                    oninput="updateMedData('diabetes','duration',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Medication</span>
+                  <input type="text" class="med-input" placeholder="e.g. Metformin"
+                    oninput="updateMedData('diabetes','medication',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="diab-time" value="Morning"
+                        onchange="updateMedData('diabetes','timing',this.value)" /> Morning</label>
+                    <label class="med-radio-label"><input type="radio" name="diab-time" value="Night"
+                        onchange="updateMedData('diabetes','timing',this.value)" /> Night</label>
+                    <label class="med-radio-label"><input type="radio" name="diab-time" value="Both"
+                        onchange="updateMedData('diabetes','timing',this.value)" /> Both</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hypertension -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="medCheck-htn" onclick="toggleMedLabel('htn')">
+                <input type="checkbox" id="medCb-htn" onchange="toggleMed('htn', this.checked)" />
+                <div class="check-box">✓</div> Hypertension
+              </label>
+              <div class="med-details" id="medDetails-htn">
+                <div class="med-row">
+                  <span class="med-label">Duration</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="htn-dur" value="&lt; 1 year"
+                        onchange="updateMedData('htn','duration',this.value)" /> &lt; 1 yr</label>
+                    <label class="med-radio-label"><input type="radio" name="htn-dur" value="1–5 years"
+                        onchange="updateMedData('htn','duration',this.value)" /> 1–5 yrs</label>
+                    <label class="med-radio-label"><input type="radio" name="htn-dur" value="&gt; 5 years"
+                        onchange="updateMedData('htn','duration',this.value)" /> &gt; 5 yrs</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Medication</span>
+                  <input type="text" class="med-input" placeholder="e.g. Amlodipine"
+                    oninput="updateMedData('htn','medication',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="htn-time" value="Morning"
+                        onchange="updateMedData('htn','timing',this.value)" /> Morning</label>
+                    <label class="med-radio-label"><input type="radio" name="htn-time" value="Night"
+                        onchange="updateMedData('htn','timing',this.value)" /> Night</label>
+                    <label class="med-radio-label"><input type="radio" name="htn-time" value="Both"
+                        onchange="updateMedData('htn','timing',this.value)" /> Both</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thyroid -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="medCheck-thyroid" onclick="toggleMedLabel('thyroid')">
+                <input type="checkbox" id="medCb-thyroid" onchange="toggleMed('thyroid', this.checked)" />
+                <div class="check-box">✓</div> Thyroid Disorders
+              </label>
+              <div class="med-details" id="medDetails-thyroid">
+                <div class="med-row">
+                  <span class="med-label">Type</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="thy-type" value="Hypothyroidism"
+                        onchange="updateMedData('thyroid','type',this.value)" /> Hypo</label>
+                    <label class="med-radio-label"><input type="radio" name="thy-type" value="Hyperthyroidism"
+                        onchange="updateMedData('thyroid','type',this.value)" /> Hyper</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Duration</span>
+                  <input type="text" class="med-input" placeholder="e.g. 2 years"
+                    oninput="updateMedData('thyroid','duration',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Medication</span>
+                  <input type="text" class="med-input" placeholder="e.g. Thyroxine"
+                    oninput="updateMedData('thyroid','medication',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="thy-time" value="Morning"
+                        onchange="updateMedData('thyroid','timing',this.value)" /> Morning</label>
+                    <label class="med-radio-label"><input type="radio" name="thy-time" value="Night"
+                        onchange="updateMedData('thyroid','timing',this.value)" /> Night</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Asthma -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="medCheck-asthma" onclick="toggleMedLabel('asthma')">
+                <input type="checkbox" id="medCb-asthma" onchange="toggleMed('asthma', this.checked)" />
+                <div class="check-box">✓</div> Asthma
+              </label>
+              <div class="med-details" id="medDetails-asthma">
+                <div class="med-row">
+                  <span class="med-label">Duration</span>
+                  <input type="text" class="med-input" placeholder="e.g. Since childhood"
+                    oninput="updateMedData('asthma','duration',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Medication</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="ast-med" value="Inhaler"
+                        onchange="updateMedData('asthma','medication',this.value)" /> Inhaler</label>
+                    <label class="med-radio-label"><input type="radio" name="ast-med" value="Tablets"
+                        onchange="updateMedData('asthma','medication',this.value)" /> Tablets</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="ast-time" value="Day"
+                        onchange="updateMedData('asthma','timing',this.value)" /> Day</label>
+                    <label class="med-radio-label"><input type="radio" name="ast-time" value="Night"
+                        onchange="updateMedData('asthma','timing',this.value)" /> Night</label>
+                    <label class="med-radio-label"><input type="radio" name="ast-time" value="Both"
+                        onchange="updateMedData('asthma','timing',this.value)" /> Both</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cardiovascular -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="medCheck-cvd" onclick="toggleMedLabel('cvd')">
+                <input type="checkbox" id="medCb-cvd" onchange="toggleMed('cvd', this.checked)" />
+                <div class="check-box">✓</div> Cardiovascular Diseases
+              </label>
+              <div class="med-details" id="medDetails-cvd">
+                <div class="med-row">
+                  <span class="med-label">Type</span>
+                  <div class="med-radio-group" style="margin-bottom:6px">
+                    <label class="med-radio-label"><input type="radio" name="cvd-type" value="Heart Disease"
+                        onchange="updateMedData('cvd','type',this.value)" /> Heart Disease</label>
+                    <label class="med-radio-label"><input type="radio" name="cvd-type" value="Previous Surgery"
+                        onchange="updateMedData('cvd','type',this.value)" /> Prev. Surgery</label>
+                  </div>
+                  <input type="text" class="med-input" placeholder="Specific condition…"
+                    oninput="updateMedData('cvd','type',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Duration</span>
+                  <input type="text" class="med-input" placeholder="e.g. 10 years"
+                    oninput="updateMedData('cvd','duration',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Medication</span>
+                  <input type="text" class="med-input" placeholder="e.g. Aspirin"
+                    oninput="updateMedData('cvd','medication',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="cvd-time" value="Morning"
+                        onchange="updateMedData('cvd','timing',this.value)" /> Morning</label>
+                    <label class="med-radio-label"><input type="radio" name="cvd-time" value="Night"
+                        onchange="updateMedData('cvd','timing',this.value)" /> Night</label>
+                    <label class="med-radio-label"><input type="radio" name="cvd-time" value="Both"
+                        onchange="updateMedData('cvd','timing',this.value)" /> Both</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUMMARY OTHER METRICS -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="medCheck-otherMed" onclick="toggleMedLabel('otherMed')">
+                <input type="checkbox" id="medCb-otherMed" onchange="toggleMed('otherMed', this.checked)" />
+                <div class="check-box">✓</div> Other Condition
+              </label>
+              <div class="med-details" id="medDetails-otherMed">
+                <div class="med-row">
+                  <span class="med-label">Condition Name</span>
+                  <input type="text" class="med-input" placeholder="e.g. Migraine, Arthritis…"
+                    oninput="updateMedData('otherMed','customName',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Duration</span>
+                  <input type="text" class="med-input" placeholder="e.g. 2 years"
+                    oninput="updateMedData('otherMed','duration',this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Medication</span>
+                  <input type="text" class="med-input" placeholder="e.g. Ibuprofen"
+                    oninput="updateMedData('otherMed','medication',this.value)" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 9. FAMILY HISTORY -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon">👨‍👩‍👧</div>
+            <span class="section-title">Family History</span>
+            <span class="section-badge badge-multi">Multi-Select</span>
+          </div>
+          <div class="section-content medical-list">
+
+            <div class="ocular-sub" style="background:var(--bg)">
+              <label class="med-main-check" id="famCheck-noHistory" onclick="toggleFamLabel('noHistory')"
+                style="color:var(--text)">
+                <input type="checkbox" id="noFamCb" onchange="toggleNoFamHistory(this.checked)" />
+                <div class="check-box">✓</div> Not Aware
+              </label>
+            </div>
+
+            <!-- Glaucoma -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="famCheck-glaucoma" onclick="toggleFamLabel('glaucoma')">
+                <input type="checkbox" id="famCb-glaucoma" onchange="toggleFam('glaucoma', this.checked)" />
+                <div class="check-box">✓</div> Glaucoma
+              </label>
+              <div class="med-details" id="famDetails-glaucoma">
+                <div class="med-row">
+                  <span class="med-label">Relationship:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('glaucoma', 'Father', this.checked)"> Father</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('glaucoma', 'Mother', this.checked)"> Mother</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('glaucoma', 'Siblings', this.checked)"> Siblings</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('glaucoma', 'Grandparents', this.checked)"> Grandparents</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Surgery Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Laser surgery"
+                    oninput="setFamField('glaucoma', 'surgery', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Eye drops"
+                    oninput="setFamField('glaucoma', 'treatment', this.value)" />
+                </div>
+              </div>
+            </div>
+            <!-- Cataract -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="famCheck-cataract" onclick="toggleFamLabel('cataract')">
+                <input type="checkbox" id="famCb-cataract" onchange="toggleFam('cataract', this.checked)" />
+                <div class="check-box">✓</div> Cataract
+              </label>
+              <div class="med-details" id="famDetails-cataract">
+                <div class="med-row">
+                  <span class="med-label">Relationship:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('cataract', 'Father', this.checked)"> Father</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('cataract', 'Mother', this.checked)"> Mother</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('cataract', 'Siblings', this.checked)"> Siblings</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('cataract', 'Grandparents', this.checked)"> Grandparents</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Surgery Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Phacoemulsification"
+                    oninput="setFamField('cataract', 'surgery', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. IOL implantation"
+                    oninput="setFamField('cataract', 'treatment', this.value)" />
+                </div>
+              </div>
+            </div>
+            <!-- Retinal -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="famCheck-retinal" onclick="toggleFamLabel('retinal')">
+                <input type="checkbox" id="famCb-retinal" onchange="toggleFam('retinal', this.checked)" />
+                <div class="check-box">✓</div> Retinal Disorders
+              </label>
+              <div class="med-details" id="famDetails-retinal">
+                <div class="med-row">
+                  <span class="med-label">Relationship:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('retinal', 'Father', this.checked)"> Father</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('retinal', 'Mother', this.checked)"> Mother</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('retinal', 'Siblings', this.checked)"> Siblings</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('retinal', 'Grandparents', this.checked)"> Grandparents</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Surgery Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Vitrectomy"
+                    oninput="setFamField('retinal', 'surgery', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Laser photocoagulation"
+                    oninput="setFamField('retinal', 'treatment', this.value)" />
+                </div>
+              </div>
+            </div>
+            <!-- Strabismus -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="famCheck-strabismus" onclick="toggleFamLabel('strabismus')">
+                <input type="checkbox" id="famCb-strabismus" onchange="toggleFam('strabismus', this.checked)" />
+                <div class="check-box">✓</div> Strabismus
+              </label>
+              <div class="med-details" id="famDetails-strabismus">
+                <div class="med-row">
+                  <span class="med-label">Relationship:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('strabismus', 'Father', this.checked)"> Father</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('strabismus', 'Mother', this.checked)"> Mother</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('strabismus', 'Siblings', this.checked)"> Siblings</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('strabismus', 'Grandparents', this.checked)"> Grandparents</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Surgery Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Muscle recession"
+                    oninput="setFamField('strabismus', 'surgery', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Prism glasses"
+                    oninput="setFamField('strabismus', 'treatment', this.value)" />
+                </div>
+              </div>
+            </div>
+            <!-- Amblyopia -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="famCheck-amblyopia" onclick="toggleFamLabel('amblyopia')">
+                <input type="checkbox" id="famCb-amblyopia" onchange="toggleFam('amblyopia', this.checked)" />
+                <div class="check-box">✓</div> Amblyopia
+              </label>
+              <div class="med-details" id="famDetails-amblyopia">
+                <div class="med-row">
+                  <span class="med-label">Relationship:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('amblyopia', 'Father', this.checked)"> Father</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('amblyopia', 'Mother', this.checked)"> Mother</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('amblyopia', 'Siblings', this.checked)"> Siblings</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('amblyopia', 'Grandparents', this.checked)"> Grandparents</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Surgery Given:</span>
+                  <input type="text" class="med-input" placeholder="—"
+                    oninput="setFamField('amblyopia', 'surgery', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Patching therapy"
+                    oninput="setFamField('amblyopia', 'treatment', this.value)" />
+                </div>
+              </div>
+            </div>
+            <!-- Macular Degeneration -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="famCheck-macular" onclick="toggleFamLabel('macular')">
+                <input type="checkbox" id="famCb-macular" onchange="toggleFam('macular', this.checked)" />
+                <div class="check-box">✓</div> Macular Degeneration
+              </label>
+              <div class="med-details" id="famDetails-macular">
+                <div class="med-row">
+                  <span class="med-label">Relationship:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('macular', 'Father', this.checked)"> Father</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('macular', 'Mother', this.checked)"> Mother</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('macular', 'Siblings', this.checked)"> Siblings</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('macular', 'Grandparents', this.checked)"> Grandparents</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Surgery Given:</span>
+                  <input type="text" class="med-input" placeholder="—"
+                    oninput="setFamField('macular', 'surgery', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Anti-VEGF injections"
+                    oninput="setFamField('macular', 'treatment', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Other Family History -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="famCheck-other" onclick="toggleFamLabel('other')">
+                <input type="checkbox" id="famCb-other" onchange="toggleFam('other', this.checked)" />
+                <div class="check-box">✓</div> Other Condition
+              </label>
+              <div class="med-details" id="famDetails-other">
+                <div class="med-row">
+                  <span class="med-label">Condition Name:</span>
+                  <input type="text" id="famOtherName" class="med-input"
+                    placeholder="e.g. Myopia, Diabetic Retinopathy..." oninput="updateSummary()" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Relationship:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('other', 'Father', this.checked)"> Father</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('other', 'Mother', this.checked)"> Mother</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('other', 'Siblings', this.checked)"> Siblings</label>
+                    <label class="med-radio-label"><input type="checkbox"
+                        onchange="updateFamData('other', 'Grandparents', this.checked)"> Grandparents</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Surgery Given:</span>
+                  <input type="text" class="med-input" placeholder="—"
+                    oninput="setFamField('other', 'surgery', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Treatment Given:</span>
+                  <input type="text" class="med-input" placeholder="—"
+                    oninput="setFamField('other', 'treatment', this.value)" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 10. ALLERGIC HISTORY -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon">🤧</div>
+            <span class="section-title">Allergic History</span>
+            <span class="section-badge badge-multi">Multi-Select</span>
+          </div>
+          <div class="section-content medical-list">
+
+            <div class="ocular-sub" style="background:var(--bg)">
+              <label class="med-main-check" id="allergyCheck-none" onclick="toggleAllergyLabel('none')"
+                style="color:var(--text)">
+                <input type="checkbox" id="noAllergyCb" onchange="toggleNoAllergies(this.checked)" />
+                <div class="check-box">✓</div> Not Aware
+              </label>
+            </div>
+
+            <!-- Drug Allergy -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="allergyCheck-drug" onclick="toggleAllergyLabel('drug')">
+                <input type="checkbox" id="allergyCb-drug" onchange="toggleAllergy('drug', this.checked)" />
+                <div class="check-box">✓</div> Drug Allergy
+              </label>
+              <div class="med-details" id="allergyDetails-drug">
+                <div class="med-row">
+                  <span class="med-label">Severity:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-drug" value="Mild"
+                        onchange="updateAllergyData('drug', 'severity', this.value)"> Mild</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-drug" value="Moderate"
+                        onchange="updateAllergyData('drug', 'severity', this.value)"> Moderate</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-drug" value="Severe"
+                        onchange="updateAllergyData('drug', 'severity', this.value)"> Severe</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Notes (Triggers):</span>
+                  <input type="text" class="med-input" placeholder="e.g. Penicillin..."
+                    oninput="updateAllergyData('drug', 'notes', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Food Allergy -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="allergyCheck-food" onclick="toggleAllergyLabel('food')">
+                <input type="checkbox" id="allergyCb-food" onchange="toggleAllergy('food', this.checked)" />
+                <div class="check-box">✓</div> Food Allergy
+              </label>
+              <div class="med-details" id="allergyDetails-food">
+                <div class="med-row">
+                  <span class="med-label">Severity:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-food" value="Mild"
+                        onchange="updateAllergyData('food', 'severity', this.value)"> Mild</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-food" value="Moderate"
+                        onchange="updateAllergyData('food', 'severity', this.value)"> Moderate</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-food" value="Severe"
+                        onchange="updateAllergyData('food', 'severity', this.value)"> Severe</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Notes (Triggers):</span>
+                  <input type="text" class="med-input" placeholder="e.g. Peanuts, Shellfish..."
+                    oninput="updateAllergyData('food', 'notes', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Environmental Allergy -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="allergyCheck-environmental"
+                onclick="toggleAllergyLabel('environmental')">
+                <input type="checkbox" id="allergyCb-environmental"
+                  onchange="toggleAllergy('environmental', this.checked)" />
+                <div class="check-box">✓</div> Environmental Allergy
+              </label>
+              <div class="med-details" id="allergyDetails-environmental">
+                <div class="med-row">
+                  <span class="med-label">Severity:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-env" value="Mild"
+                        onchange="updateAllergyData('environmental', 'severity', this.value)"> Mild</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-env" value="Moderate"
+                        onchange="updateAllergyData('environmental', 'severity', this.value)"> Moderate</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-env" value="Severe"
+                        onchange="updateAllergyData('environmental', 'severity', this.value)"> Severe</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Notes (Triggers):</span>
+                  <input type="text" class="med-input" placeholder="e.g. Pollen, Dust mites..."
+                    oninput="updateAllergyData('environmental', 'notes', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Other Allergy -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="allergyCheck-other" onclick="toggleAllergyLabel('other')">
+                <input type="checkbox" id="allergyCb-other" onchange="toggleAllergy('other', this.checked)" />
+                <div class="check-box">✓</div> Other Contact / Reaction
+              </label>
+              <div class="med-details" id="allergyDetails-other">
+                <div class="med-row">
+                  <span class="med-label">Severity:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-other" value="Mild"
+                        onchange="updateAllergyData('other', 'severity', this.value)"> Mild</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-other" value="Moderate"
+                        onchange="updateAllergyData('other', 'severity', this.value)"> Moderate</label>
+                    <label class="med-radio-label"><input type="radio" name="allr-sev-other" value="Severe"
+                        onchange="updateAllergyData('other', 'severity', this.value)"> Severe</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Notes (Triggers):</span>
+                  <input type="text" class="med-input" placeholder="e.g. Latex, Eye drops..."
+                    oninput="updateAllergyData('other', 'notes', this.value)" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 11. MEDICATION HISTORY -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon">💊</div>
+            <span class="section-title">Medication History</span>
+            <span class="section-badge badge-multi">Multi-Select</span>
+          </div>
+          <div class="section-content medical-list">
+
+            <div class="ocular-sub" style="background:var(--bg)">
+              <label class="med-main-check" id="rxCheck-none" onclick="toggleRxLabel('none')" style="color:var(--text)">
+                <input type="checkbox" id="noRxCb" onchange="toggleNoRx(this.checked)" />
+                <div class="check-box">✓</div> Not Aware
+              </label>
+            </div>
+
+            <!-- Medication 1 -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="rxCheck-1" onclick="toggleRxLabel(1)">
+                <input type="checkbox" id="rxCb-1" onchange="toggleRx(1, this.checked)" />
+                <div class="check-box">✓</div> Active Medication 1
+              </label>
+              <div class="med-details" id="rxDetails-1">
+                <div class="med-row">
+                  <span class="med-label">Medication Name:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Metformin"
+                    oninput="updateRxData(1, 'name', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Disease / Indication:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Diabetes"
+                    oninput="updateRxData(1, 'disease', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Route:</span>
+                  <div class="med-radio-group" style="margin-bottom:6px">
+                    <label class="med-radio-label"><input type="radio" name="rx-route-1" value="Oral"
+                        onchange="updateRxData(1, 'route', this.value)"> Oral</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-route-1" value="Drops"
+                        onchange="updateRxData(1, 'route', this.value)"> Drops</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-route-1" value="Injection"
+                        onchange="updateRxData(1, 'route', this.value)"> Injection</label>
+                  </div>
+                  <input type="text" class="med-input" placeholder="Other route..."
+                    oninput="updateRxData(1, 'route', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-1" value="Morning"
+                        onchange="updateRxData(1, 'timing', this.value)"> AM</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-1" value="Night"
+                        onchange="updateRxData(1, 'timing', this.value)"> PM</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-1" value="BD"
+                        onchange="updateRxData(1, 'timing', this.value)"> BD</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-1" value="TDS"
+                        onchange="updateRxData(1, 'timing', this.value)"> TDS</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Duration:</span>
+                  <input type="text" class="med-input" placeholder="e.g. 5 years"
+                    oninput="updateRxData(1, 'duration', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Medication 2 -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="rxCheck-2" onclick="toggleRxLabel(2)">
+                <input type="checkbox" id="rxCb-2" onchange="toggleRx(2, this.checked)" />
+                <div class="check-box">✓</div> Active Medication 2
+              </label>
+              <div class="med-details" id="rxDetails-2">
+                <div class="med-row">
+                  <span class="med-label">Medication Name:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Amlodipine"
+                    oninput="updateRxData(2, 'name', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Disease / Indication:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Hypertension"
+                    oninput="updateRxData(2, 'disease', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Route:</span>
+                  <div class="med-radio-group" style="margin-bottom:6px">
+                    <label class="med-radio-label"><input type="radio" name="rx-route-2" value="Oral"
+                        onchange="updateRxData(2, 'route', this.value)"> Oral</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-route-2" value="Drops"
+                        onchange="updateRxData(2, 'route', this.value)"> Drops</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-route-2" value="Injection"
+                        onchange="updateRxData(2, 'route', this.value)"> Injection</label>
+                  </div>
+                  <input type="text" class="med-input" placeholder="Other route..."
+                    oninput="updateRxData(2, 'route', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-2" value="Morning"
+                        onchange="updateRxData(2, 'timing', this.value)"> AM</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-2" value="Night"
+                        onchange="updateRxData(2, 'timing', this.value)"> PM</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-2" value="BD"
+                        onchange="updateRxData(2, 'timing', this.value)"> BD</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-2" value="TDS"
+                        onchange="updateRxData(2, 'timing', this.value)"> TDS</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Duration:</span>
+                  <input type="text" class="med-input" placeholder="e.g. 5 years"
+                    oninput="updateRxData(2, 'duration', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Medication 3 -->
+            <div class="ocular-sub">
+              <label class="med-main-check" id="rxCheck-3" onclick="toggleRxLabel(3)">
+                <input type="checkbox" id="rxCb-3" onchange="toggleRx(3, this.checked)" />
+                <div class="check-box">✓</div> Active Medication 3
+              </label>
+              <div class="med-details" id="rxDetails-3">
+                <div class="med-row">
+                  <span class="med-label">Medication Name:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Latanoprost"
+                    oninput="updateRxData(3, 'name', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Disease / Indication:</span>
+                  <input type="text" class="med-input" placeholder="e.g. Glaucoma"
+                    oninput="updateRxData(3, 'disease', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Route:</span>
+                  <div class="med-radio-group" style="margin-bottom:6px">
+                    <label class="med-radio-label"><input type="radio" name="rx-route-3" value="Oral"
+                        onchange="updateRxData(3, 'route', this.value)"> Oral</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-route-3" value="Drops"
+                        onchange="updateRxData(3, 'route', this.value)"> Drops</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-route-3" value="Injection"
+                        onchange="updateRxData(3, 'route', this.value)"> Injection</label>
+                  </div>
+                  <input type="text" class="med-input" placeholder="Other route..."
+                    oninput="updateRxData(3, 'route', this.value)" />
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Timing:</span>
+                  <div class="med-radio-group">
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-3" value="Morning"
+                        onchange="updateRxData(3, 'timing', this.value)"> AM</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-3" value="Night"
+                        onchange="updateRxData(3, 'timing', this.value)"> PM</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-3" value="BD"
+                        onchange="updateRxData(3, 'timing', this.value)"> BD</label>
+                    <label class="med-radio-label"><input type="radio" name="rx-timing-3" value="TDS"
+                        onchange="updateRxData(3, 'timing', this.value)"> TDS</label>
+                  </div>
+                </div>
+                <div class="med-row">
+                  <span class="med-label">Duration:</span>
+                  <input type="text" class="med-input" placeholder="e.g. 5 years"
+                    oninput="updateRxData(3, 'duration', this.value)" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SAVED RECORDS -->
+        <div class="section-card records-section" id="recordsCard">
+          <div class="records-header">
+            <span class="records-title">📁 Saved Records</span>
+            <button class="save-btn" onclick="saveRecord()">💾 Save Record</button>
+          </div>
+          <div class="records-list" id="recordsList">
+            <div class="empty-records">No saved records yet. Fill in the form and click Save Record.</div>
+          </div>
+        </div>
+
+      </div><!-- /form-col -->
+
+      <!-- RIGHT: SUMMARY -->
+      <div class="summary-col">
+        <div class="summary-panel">
+          <div class="summary-panel-header">
+            <div class="pulse"></div>
+            <span class="summary-panel-title">Live History Summary</span>
+          </div>
+          <div class="summary-rows">
+            <div class="summary-row" id="sr-occupation">
+              <span class="summary-row-icon">💼</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Occupation</div>
+                <div class="summary-row-value" id="sv-occupation">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-optom">
+              <span class="summary-row-icon">👨‍⚕️</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Optometrist</div>
+                <div class="summary-row-value" id="sv-optom">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-ophth">
+              <span class="summary-row-icon">👨‍⚕️</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Ophthalmologist</div>
+                <div class="summary-row-value" id="sv-ophth">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-date">
+              <span class="summary-row-icon">📅</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Exam Date</div>
+                <div class="summary-row-value" id="sv-date">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-complaint">
+              <span class="summary-row-icon">🩺</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Chief Complaint</div>
+                <div class="summary-row-value" id="sv-complaint">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-duration">
+              <span class="summary-row-icon">⏱</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Duration</div>
+                <div class="summary-row-value" id="sv-duration">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-vision">
+              <span class="summary-row-icon">🔭</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Vision Type</div>
+                <div class="summary-row-value" id="sv-vision">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-eye">
+              <span class="summary-row-icon">👁</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Eye Affected</div>
+                <div class="summary-row-value" id="sv-eye">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-onset">
+              <span class="summary-row-icon">⚡</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Onset</div>
+                <div class="summary-row-value" id="sv-onset">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-symptoms">
+              <span class="summary-row-icon">📋</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Associated Symptoms</div>
+                <div class="summary-row-value" id="sv-symptoms">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-prior">
+              <span class="summary-row-icon">🏥</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Prior Consultation</div>
+                <div class="summary-row-value" id="sv-prior">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-ocular">
+              <span class="summary-row-icon">🏥</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Ocular History</div>
+                <div class="summary-row-value" id="sv-ocular">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-medical">
+              <span class="summary-row-icon">💊</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Medical History</div>
+                <div class="summary-row-value" id="sv-medical">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-family">
+              <span class="summary-row-icon">👨‍👩‍👧</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Family History</div>
+                <div class="summary-row-value" id="sv-family">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-allergy">
+              <span class="summary-row-icon">🤧</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Allergic History</div>
+                <div class="summary-row-value" id="sv-allergy">—</div>
+              </div>
+            </div>
+            <div class="summary-row" id="sr-rx">
+              <span class="summary-row-icon">📋</span>
+              <div class="summary-row-content">
+                <div class="summary-row-label">Active Medications</div>
+                <div class="summary-row-value" id="sv-rx">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-textbox-wrap">
+          <div class="summary-textbox-label"
+            style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+            <span>📝 Clinical Sentence</span>
+            <select id="exportFormat" class="styled-select"
+              style="width:auto; padding:3px 8px; font-size:11px; height:auto; margin:0;">
+              <option value="both">Format: Both (Theory & Columns)</option>
+              <option value="theory">Format: Theory Only</option>
+              <option value="column">Format: Columns Only</option>
+            </select>
+          </div>
+          <textarea id="outputText" rows="6" placeholder="Complete the Chief Complaint to start generating…"
+            readonly></textarea>
+          <div class="output-actions">
+            <button class="action-btn btn-copy" onclick="copyOutput()" style="flex:1">📋 Copy</button>
+            <button class="action-btn" onclick="showPreview()"
+              style="flex:1; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:var(--radius); cursor:pointer;">👁
+              Preview</button>
+            <button class="action-btn btn-pdf" onclick="downloadPDF()" style="flex:1">⬇ Save PDF</button>
+            <button class="action-btn btn-print" onclick="printOutput()" style="flex:1">🖨 Print</button>
+            <button class="action-btn btn-clear" onclick="clearAll()" style="flex:1">✖ Clear</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- PREVIEW MODAL OVERLAY -->
+  <div class="modal-overlay" id="previewModal" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Patient Case History Preview</h2>
+        <button class="modal-close" onclick="closePreview()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="casePreview"
+          style="font-size:14px; line-height:1.6; margin-bottom:20px; color:#111; max-height: 400px; overflow-y: auto; padding-right: 10px;">
+        </div>
+
+        <div
+          style="display:flex; justify-content:flex-end; gap:8px; border-top: 1px solid var(--border); padding-top: 15px;">
+          <button class="btn btn-outline" onclick="closePreview()"
+            style="background:var(--surface2); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:99px; cursor:pointer;">Close</button>
+          <button class="btn btn-primary" onclick="downloadPDF()"
+            style="background:#fef3c7; color:#92400e; border:none; padding:8px 14px; border-radius:99px; cursor:pointer; font-weight:600;">📄
+            Download PDF</button>
+          <button class="btn"
+            style="background:#dbeafe; color:#1e40af; border:none; padding:8px 14px; border-radius:99px; cursor:pointer; font-weight:600;"
+            onclick="printOutput()">🖨 Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECORD MODAL OVERLAY -->
+  <div class="modal-overlay" id="recordModal" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalRecordTitle">Record Details</h2>
+        <button class="modal-close" onclick="closeRecordModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;" id="modalRecordMeta"></p>
+
+        <label class="med-label" style="margin-bottom:6px;">Record Summary (Editable)</label>
+        <textarea id="modalRecordText" class="textarea custom-input show"
+          style="width:100%; min-height:180px; margin-bottom:15px; font-size:14px; line-height:1.6;"></textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="saveRecordEdits()"
+              style="background:var(--accent); color:#fff; border:none; padding:8px 14px; border-radius:99px; cursor:pointer; font-weight:600;">💾
+              Save Edits</button>
+            <button class="btn btn-outline" onclick="undoRecordEdits()"
+              style="background:var(--surface2); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:99px; cursor:pointer;">↺
+              Undo</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn"
+              style="background:#fef3c7; color:#92400e; border:none; padding:8px 14px; border-radius:99px; cursor:pointer; font-weight:600;"
+              onclick="downloadModalPDF()">📄 PDF</button>
+            <button class="btn"
+              style="background:#dbeafe; color:#1e40af; border:none; padding:8px 14px; border-radius:99px; cursor:pointer; font-weight:600;"
+              onclick="printModalOutput()">🖨 Print</button>
+            <button class="btn"
+              style="background:#fee2e2; color:#991b1b; border:none; padding:8px 14px; border-radius:99px; cursor:pointer; font-weight:600;"
+              id="modalDeleteBtn">🗑 Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Visible div for PDF content (used invisibly by script) -->
+  <div id="pdfContent"
+    style="position:absolute; left:-9999px; top:0; width:750px; background:#fff; padding:20px; font-family:Arial; font-size:14px; line-height:1.5; color:#111; z-index:-100;">
+  </div>
+
+  <!-- Link script at the end of body or use defer -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
